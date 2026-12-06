@@ -1,0 +1,1372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sunday Money Check | Vishwanath Shettigar</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --primary: #0f766e;
+      --primary-dark: #115e59;
+      --accent: #f59e0b;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --success: #16a34a;
+      --danger: #dc2626;
+      --whatsapp: #25d366;
+      --whatsapp-dark: #1ebe5d;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 16px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 480px;
+      margin: auto;
+    }
+
+    .brand-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--card);
+      padding: 12px 16px;
+      border-radius: 16px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+      margin-bottom: 16px;
+      border: 1px solid var(--border);
+    }
+
+    .brand-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .monogram {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--primary), #0d9488);
+      color: #fff;
+      font-weight: 800;
+      font-size: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      letter-spacing: 0.5px;
+    }
+
+    .brand-name {
+      font-weight: 700;
+      font-size: 15px;
+      color: var(--text);
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .edition-pill {
+      background: #ccfbf1;
+      color: var(--primary-dark);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 20px;
+      padding: 24px 20px;
+      box-shadow: 0 8px 25px rgba(15, 23, 42, 0.06);
+      border: 1px solid var(--border);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Welcome Screen */
+    .hero-badge {
+      display: inline-block;
+      background: #fef3c7;
+      color: #b45309;
+      font-weight: 700;
+      font-size: 12px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+
+    h1 {
+      font-size: 24px;
+      line-height: 1.25;
+      margin-bottom: 10px;
+      color: var(--text);
+    }
+
+    .subtitle {
+      font-size: 14px;
+      color: var(--muted);
+      line-height: 1.5;
+      margin-bottom: 20px;
+    }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 22px;
+    }
+
+    .stat-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 8px;
+      text-align: center;
+    }
+
+    .stat-val {
+      font-weight: 800;
+      font-size: 15px;
+      color: var(--primary);
+    }
+
+    .stat-lbl {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 14px 18px;
+      border: none;
+      border-radius: 14px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-decoration: none;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+    }
+
+    .btn-secondary {
+      background: #f1f5f9;
+      color: var(--text);
+      margin-top: 10px;
+      border: 1px solid var(--border);
+    }
+
+    .btn-whatsapp {
+      background: var(--whatsapp);
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(37, 211, 102, 0.35);
+    }
+
+    .btn-whatsapp:hover {
+      background: var(--whatsapp-dark);
+    }
+
+    /* Quiz Screen */
+    .quiz-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .timer-pill {
+      background: #f1f5f9;
+      color: var(--text);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 7px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 18px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--primary);
+      width: 10%;
+      transition: width 0.25s ease;
+    }
+
+    .challenge-tag {
+      display: inline-block;
+      background: #fee2e2;
+      color: #b91c1c;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    .question-text {
+      font-size: 17px;
+      font-weight: 700;
+      line-height: 1.4;
+      margin-bottom: 18px;
+    }
+
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .option-btn {
+      width: 100%;
+      text-align: left;
+      padding: 14px 15px;
+      border-radius: 14px;
+      border: 2px solid var(--border);
+      background: #fff;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      transition: all 0.15s ease;
+    }
+
+    .option-btn:hover {
+      border-color: #99f6e4;
+      background: #f0fdfa;
+    }
+
+    .option-btn.selected {
+      border-color: var(--primary);
+      background: #ccfbf1;
+      color: var(--primary-dark);
+    }
+
+    .opt-letter {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      background: #f1f5f9;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .option-btn.selected .opt-letter {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .nav-row {
+      display: flex;
+      gap: 10px;
+    }
+
+    .nav-row .btn {
+      flex: 1;
+    }
+
+    /* Result Screen */
+    .score-circle {
+      width: 104px;
+      height: 104px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #ccfbf1, #99f6e4);
+      border: 4px solid var(--primary);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 14px;
+    }
+
+    .score-num {
+      font-size: 28px;
+      font-weight: 900;
+      color: var(--primary-dark);
+      line-height: 1;
+    }
+
+    .score-time {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--primary-dark);
+      margin-top: 4px;
+    }
+
+    .result-title {
+      text-align: center;
+      font-size: 21px;
+      margin-bottom: 6px;
+    }
+
+    .result-msg {
+      text-align: center;
+      font-size: 13.5px;
+      color: var(--muted);
+      margin-bottom: 18px;
+      line-height: 1.45;
+    }
+
+    .lb-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      margin: 16px 0;
+    }
+
+    .lb-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .lb-title {
+      font-weight: 800;
+      font-size: 14px;
+    }
+
+    .nick-form {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .nick-input {
+      flex: 1;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      font-size: 13px;
+    }
+
+    .nick-save {
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: none;
+      background: var(--primary);
+      color: #fff;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .lb-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 10px;
+      border-radius: 10px;
+      font-size: 13px;
+      background: #fff;
+      border: 1px solid var(--border);
+      margin-bottom: 6px;
+    }
+
+    .lb-row.me {
+      border-color: var(--primary);
+      background: #f0fdfa;
+      font-weight: 700;
+    }
+
+    .review-list {
+      margin-top: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .review-item {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 13px;
+      background: #fff;
+    }
+
+    .review-q {
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .review-ans {
+      font-size: 12px;
+      margin-bottom: 4px;
+    }
+
+    .tag-ok {
+      color: var(--success);
+      font-weight: 700;
+    }
+
+    .tag-bad {
+      color: var(--danger);
+      font-weight: 700;
+    }
+
+    .review-exp {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+
+    /* Footer */
+    .footer {
+      text-align: center;
+      margin-top: 18px;
+      font-size: 11.5px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .admin-trigger {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 12px;
+      cursor: pointer;
+      margin-top: 6px;
+      text-decoration: underline;
+    }
+
+    /* Admin Drawer */
+    .admin-panel {
+      margin-top: 16px;
+      background: #fff;
+      border: 2px dashed #cbd5e1;
+      border-radius: 16px;
+      padding: 16px;
+    }
+
+    .admin-panel h3 {
+      font-size: 15px;
+      margin-bottom: 12px;
+    }
+
+    .field-group {
+      margin-bottom: 12px;
+    }
+
+    .field-group label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 4px;
+      color: var(--muted);
+    }
+
+    .field-group input, .field-group select {
+      width: 100%;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      font-size: 13px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Top Brand Header -->
+    <div class="brand-bar">
+      <div class="brand-left">
+        <div class="monogram">VS</div>
+        <div>
+          <div class="brand-name">Vishwanath Shettigar</div>
+          <div class="brand-sub">Sunday Money Check</div>
+        </div>
+      </div>
+      <div class="edition-pill" id="editionPill">Sunday #1</div>
+    </div>
+
+    <!-- Welcome Card -->
+    <div class="card" id="welcomeScreen">
+      <div class="hero-badge">⚡ Weekly 90-Second Challenge</div>
+      <h1 id="editionTitle">Everyday Money & Inflation Smarts</h1>
+      <p class="subtitle">
+        Test your practical money habits, scam awareness, and financial common sense. 8 everyday questions + 2 tough finance brain-teasers!
+      </p>
+
+      <div class="stats-row">
+        <div class="stat-box">
+          <div class="stat-val">10</div>
+          <div class="stat-lbl">Questions</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val">2 🔥</div>
+          <div class="stat-lbl">Tough Ones</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val">Live</div>
+          <div class="stat-lbl">Leaderboard</div>
+        </div>
+      </div>
+
+      <button class="btn btn-primary" onclick="startQuiz()">Start Sunday Quiz →</button>
+      <button class="btn btn-secondary" onclick="openStandaloneLeaderboard()">🏆 View Sunday Leaderboard</button>
+    </div>
+
+    <!-- Quiz Card -->
+    <div class="card hidden" id="quizScreen">
+      <div class="quiz-top">
+        <span id="qCounter">Question 1 of 10</span>
+        <span class="timer-pill" id="timerDisplay">⏱️ 00:00</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+
+      <div id="challengeBadge" class="challenge-tag hidden">🔥 Tough Finance Challenge</div>
+      <div class="question-text" id="questionText"></div>
+      <div class="options-list" id="optionsList"></div>
+
+      <div class="nav-row">
+        <button class="btn btn-secondary" id="prevBtn" onclick="prevQuestion()" style="margin-top:0;">← Back</button>
+        <button class="btn btn-primary" id="nextBtn" onclick="nextQuestion()">Next →</button>
+      </div>
+    </div>
+
+    <!-- Result & Leaderboard Card -->
+    <div class="card hidden" id="resultScreen">
+      <div class="score-circle">
+        <div class="score-num" id="finalScoreText">0/10</div>
+        <div class="score-time" id="finalTimeText">⏱️ 00:00</div>
+      </div>
+      <h2 class="result-title" id="resultHeadline">Great Effort!</h2>
+      <p class="result-msg" id="resultSubtext"></p>
+
+      <!-- 1-Tap WhatsApp Button -->
+      <a id="whatsappShareBtn" href="#" target="_blank" class="btn btn-whatsapp">
+        📲 Send My Score to Vishwanath on WhatsApp
+      </a>
+      <button class="btn btn-secondary" onclick="shareQuizInvite()">📤 Challenge a Friend on WhatsApp</button>
+
+      <!-- Leaderboard Section -->
+      <div class="lb-box">
+        <div class="lb-header">
+          <span class="lb-title" id="lbHeading">🏆 Sunday Leaderboard</span>
+          <span style="font-size:11px;color:var(--muted);">Ranked by Score & Speed</span>
+        </div>
+
+        <div class="nick-form" id="nickForm">
+          <input type="text" id="playerNameInput" class="nick-input" placeholder="Enter your name to post rank..." maxlength="22" />
+          <button class="nick-save" onclick="saveToLeaderboard()">Post Rank</button>
+        </div>
+
+        <div id="leaderboardList"></div>
+      </div>
+
+      <div id="reviewSection">
+        <h3 style="font-size:15px;margin-top:14px;">📝 Answer Breakdown</h3>
+        <div class="review-list" id="reviewList"></div>
+      </div>
+
+      <button class="btn btn-secondary" style="margin-top:16px;" onclick="restartQuiz()">↺ Play Again</button>
+    </div>
+
+    <!-- Footer -->
+    <div class="footer">
+      Curated by <strong>Vishwanath Shettigar</strong> • For general financial awareness & education only.<br />
+      <button class="admin-trigger" onclick="toggleAdmin()">⚙️ Admin & Status Poster</button>
+    </div>
+
+    <!-- Admin Panel -->
+    <div class="admin-panel hidden" id="adminPanel">
+      <h3>⚙️ Distributor Admin Controls</h3>
+      <div class="field-group">
+        <label>Your WhatsApp Number (with 91 country code, no +)</label>
+        <input type="text" id="adminWaInput" placeholder="919876543210" />
+      </div>
+      <div class="field-group">
+        <label>Active Sunday Edition</label>
+        <select id="adminWeekSelect">
+          <option value="auto">Auto-Rotate Every Sunday</option>
+          <option value="0">Sunday #1: Everyday Money & Inflation</option>
+          <option value="1">Sunday #2: Scam Shield & Digital Safety</option>
+          <option value="2">Sunday #3: Compounding & Smart Habits</option>
+          <option value="3">Sunday #4: Credit, Loans & Protection</option>
+        </select>
+      </div>
+      <button class="btn btn-primary" onclick="saveAdminSettings()">Save Settings</button>
+      <button class="btn btn-secondary" onclick="downloadStatusPoster()">🖼️ Download WhatsApp Status Poster (PNG)</button>
+      <button class="btn btn-secondary" onclick="copyStatusCaption()">📋 Copy WhatsApp Status Caption</button>
+      <button class="btn btn-secondary" style="color:#dc2626;" onclick="resetLeaderboard()">🗑️ Reset Local Leaderboard</button>
+    </div>
+  </div>
+
+  <canvas id="posterCanvas" width="1080" height="1920" class="hidden"></canvas>
+
+  <script>
+    const EDITIONS = [
+      {
+        pill: "Sunday #1",
+        title: "Everyday Money & Inflation Smarts",
+        questions: [
+          {
+            q: "If grocery prices rise 7% in a year and your cash sits idle in a 3% savings account, what happens to your real buying power?",
+            options: ["It increases by 4%", "It shrinks because inflation beats your interest", "It stays exactly the same", "Banks automatically adjust for inflation"],
+            answer: 1,
+            exp: "When inflation (7%) is higher than your interest rate (3%), the same money buys fewer goods next year."
+          },
+          {
+            q: "What is the popular '50-30-20' monthly salary rule?",
+            options: ["50% EMI, 30% Shopping, 20% Tax", "50% Needs, 30% Wants, 20% Savings", "50% Savings, 30% Rent, 20% Food", "50% Gold, 30% Cash, 20% Bills"],
+            answer: 1,
+            exp: "50% goes toward essential needs, 30% toward lifestyle wants, and at least 20% toward savings."
+          },
+          {
+            q: "How many months of essential household expenses should ideally sit in an Emergency Fund?",
+            options: ["15 days", "1 month", "6 months", "10 years"],
+            answer: 2,
+            exp: "Keeping 6 months of basic expenses in a liquid, safe place protects your family during job gaps or medical surprises."
+          },
+          {
+            q: "Buying a ₹150 takeaway coffee every workday (22 days/month) adds up to how much in a year?",
+            options: ["₹3,300", "₹18,000", "₹39,600", "₹1,50,000"],
+            answer: 2,
+            exp: "₹150 × 22 days = ₹3,300/month, which equals ₹39,600 over 12 months—small daily leaks add up fast!"
+          },
+          {
+            q: "Which habit ensures you consistently save every month?",
+            options: ["Saving whatever is left on the 30th", "Transferring savings on salary day first", "Keeping extra cash in your wallet", "Only saving work bonuses"],
+            answer: 1,
+            exp: "'Pay yourself first' by moving savings out on salary day prevents accidental overspending."
+          },
+          {
+            q: "Why do 'Buy Now, Pay Later' (BNPL) apps make people spend more?",
+            options: ["They offer 50% cash discounts", "Splitting payments lowers the psychological pain of spending", "They improve your salary", "They waive GST"],
+            answer: 1,
+            exp: "Small installments feel painless upfront, making it easy to stack multiple purchases beyond budget."
+          },
+          {
+            q: "Before making an impulsive online purchase over ₹5,000, what is the '72-Hour Rule'?",
+            options: ["Buy 3 items together", "Wait 72 hours to see if you still genuinely need it", "Pay within 72 hours for a gift", "Check 72 websites"],
+            answer: 1,
+            exp: "Waiting 3 days cools down impulse emotions and stops nearly half of unnecessary purchases."
+          },
+          {
+            q: "Which is a classic 'Lifestyle Inflation' trap after getting a salary hike?",
+            options: ["Increasing monthly savings", "Upgrading your car EMI and rent so savings stay zero", "Paying off an old loan", "Building a medical buffer"],
+            answer: 1,
+            exp: "Lifestyle inflation happens when expenses rise just as fast as income, leaving you no wealthier."
+          },
+          {
+            tough: true,
+            q: "🔥 CHALLENGE: You earn 7% interest on a Fixed Deposit, fall in the 30% tax slab, and inflation is 5.5%. What is your approximate REAL post-tax return?",
+            options: ["+1.5%", "+0.6%", "-0.6% (Negative real return)", "+4.9%"],
+            answer: 2,
+            exp: "7% minus 30% tax leaves 4.9% post-tax return. Subtracting 5.5% inflation gives -0.6% real purchasing power!"
+          },
+          {
+            tough: true,
+            q: "🔥 CHALLENGE: An investment drops by 50% in a bad year. How much percentage gain does it need just to get back to your original starting amount?",
+            options: ["50%", "75%", "100%", "150%"],
+            answer: 2,
+            exp: "If ₹100 drops 50% to ₹50, growing back from ₹50 to ₹100 requires a +100% gain (doubling)."
+          }
+        ]
+      },
+      {
+        pill: "Sunday #2",
+        title: "Scam Shield & Digital Money Safety",
+        questions: [
+          {
+            q: "Someone calls claiming to be from your bank and asks for an OTP to 'stop a fraud transaction.' What should you do?",
+            options: ["Share the OTP immediately so they block it", "Hang up immediately—banks never ask for OTPs", "Share only the last 3 digits", "Forward the SMS to them"],
+            answer: 1,
+            exp: "An OTP authorizes money leaving your account. Legitimate bank staff will never ask for an OTP, PIN, or CVV."
+          },
+          {
+            q: "A stranger sends you a UPI QR code saying 'Scan this and enter your UPI PIN to receive ₹5,000 prize money.' What happens if you do?",
+            options: ["₹5,000 enters your bank account", "₹5,000 gets deducted FROM your account", "Your UPI gets upgraded", "Nothing happens"],
+            answer: 1,
+            exp: "You NEVER need to scan a QR code or enter your UPI PIN to receive money—PIN is strictly for sending money."
+          },
+          {
+            q: "You get a WhatsApp message with an '.apk' file named 'RTO_Challan_Notice.apk' or 'Wedding_Card.apk'. What is it?",
+            options: ["An official government receipt", "Malware that can read your SMS & banking OTPs", "A high-resolution photo", "A free voucher"],
+            answer: 1,
+            exp: "Never install .apk files sent over WhatsApp—they often hijack SMS permissions to steal banking OTPs."
+          },
+          {
+            q: "What is a 'Digital Arrest' scam?",
+            options: ["Police arresting you via WhatsApp/Skype video call demanding money transfer", "A legitimate RBI verification", "A court e-filing portal", "A bank KYC update"],
+            answer: 0,
+            exp: "Indian police, CBI, or customs NEVER conduct arrests or demand money transfers over video calls."
+          },
+          {
+            q: "If you accidentally transfer money via UPI to a wrong number or fall prey to cyber fraud, which national helpline should you call immediately?",
+            options: ["100", "1930", "108", "1800"],
+            answer: 1,
+            exp: "Dialing 1930 (or reporting at cybercrime.gov.in) within the 'golden hour' helps freeze fraudulent bank accounts."
+          },
+          {
+            q: "Where should you search for a bank's customer care phone number?",
+            options: ["Top sponsored link on Google Search", "Back of your debit/credit card or official bank app", "Random social media comments", "Forwarded WhatsApp messages"],
+            answer: 1,
+            exp: "Scammers buy fake search ads with lookalike helpline numbers. Always use the official app or card back."
+          },
+          {
+            q: "Why should you avoid saving your credit card CVV and full details on unknown shopping websites?",
+            options: ["It slows down Wi-Fi", "Data breaches can expose your card to unauthorized international charges", "It expires your card early", "Banks charge a storage fee"],
+            answer: 1,
+            exp: "Tokenization on trusted platforms is safe, but obscure sites pose data-leak risks."
+          },
+          {
+            q: "A part-time job offer on Telegram pays ₹500 for liking YouTube videos, then asks for ₹10,000 for 'VIP tasks'. This is:",
+            options: ["A genuine remote job", "A classic 'Task Scam'—stop and block immediately", "A government internship", "Affiliate marketing"],
+            answer: 1,
+            exp: "Task scams pay small amounts initially to build trust, then trap victims into depositing large sums."
+          },
+          {
+            tough: true,
+            q: "🔥 CHALLENGE: Under RBI guidelines, if unauthorized electronic fraud occurs due to third-party breach (not your fault) and you report it within 3 working days, what is your liability?",
+            options: ["100% of the loss", "₹25,000 flat penalty", "Zero liability (full refund)", "50% of the loss"],
+            answer: 2,
+            exp: "RBI's Zero Liability rule entitles customers to full protection if third-party fraud is reported within 3 working days."
+          },
+          {
+            tough: true,
+            q: "🔥 CHALLENGE: Why should you keep international transactions turned OFF on your debit/credit card when not traveling?",
+            options: ["To save annual card fees", "International merchants often process charges WITHOUT an Indian OTP", "It increases your CIBIL score", "It earns extra reward points"],
+            answer: 1,
+            exp: "Two-factor OTP is mandatory in India, whereas many foreign websites can charge a leaked card number without OTP."
+          }
+        ]
+      },
+      {
+        pill: "Sunday #3",
+        title: "Compounding & Smart Money Habits",
+        questions: [
+          {
+            q: "If someone offers you either ₹10 Lakh cash today OR ₹1 that doubles every single day for 30 days, which gives more money?",
+            options: ["₹10 Lakh cash today", "₹1 doubled for 30 days (over ₹53 Crore!)", "Both are roughly equal", "₹1 doubled gives ₹30,000"],
+            answer: 1,
+            exp: "Compounding starts slow (₹1, ₹2, ₹4...) but explodes in the final days—reaching ₹53.68 Crore by Day 30!"
+          },
+          {
+            q: "Using the 'Rule of 72', roughly how many years does it take for your money to double at an 8% annual return?",
+            options: ["4 years", "9 years", "12 years", "18 years"],
+            answer: 1,
+            exp: "Divide 72 by the annual return rate: 72 ÷ 8 = 9 years."
+          },
+          {
+            q: "Who ends up with more wealth at age 60 (assuming equal annual returns)?",
+            options: ["Person A who saves from age 25 to 35 and stops", "Person B who starts saving the same yearly amount at age 35 until 60", "Both end up equal", "Whoever keeps cash in a locker"],
+            answer: 0,
+            exp: "Starting 10 years earlier gives money an extra decade to compound—time beats timing."
+          },
+          {
+            q: "What is the biggest advantage of automating your monthly savings right after salary day?",
+            options: ["Higher bank interest", "Removes willpower & emotion from saving", "Zero income tax", "Free credit card"],
+            answer: 1,
+            exp: "Automation turns good intentions into a guaranteed monthly habit without relying on memory."
+          },
+          {
+            q: "If you get an unexpected ₹50,000 tax refund or bonus, what is a smart '50/50 Windfall Rule'?",
+            options: ["Spend 100% on gadgets", "Put 50% toward goals/debt and enjoy 50% guilt-free", "Leave it in a zero-interest wallet", "Lend it without records"],
+            answer: 1,
+            exp: "Splitting windfalls lets you enjoy today while steadily strengthening your financial future."
+          },
+          {
+            q: "Why is keeping all long-term savings in a 3% savings account risky for a 15-year goal like a child's college?",
+            options: ["Banks close after 10 years", "Education costs rise ~8–10% yearly, outpacing 3% interest", "Savings accounts charge 10% fee", "Cash expires"],
+            answer: 1,
+            exp: "Low-yield accounts feel 'safe' day-to-day but silently lose ground against education and medical inflation."
+          },
+          {
+            q: "What is 'Sinking Fund' budgeting?",
+            options: ["Money lost in bad deals", "Saving a small amount monthly for predictable yearly expenses (insurance, festivals, travel)", "An emergency hospital loan", "A type of bank penalty"],
+            answer: 1,
+            exp: "Setting aside ₹3,000/month for annual insurance premiums prevents sudden cash crunches later."
+          },
+          {
+            q: "Which metric best measures true personal wealth?",
+            options: ["The car you drive", "Net Worth (Assets minus Liabilities)", "Your credit card limit", "Your monthly spending"],
+            answer: 1,
+            exp: "High income with high EMIs can still mean zero net worth—what you keep matters most."
+          },
+          {
+            tough: true,
+            q: "🔥 CHALLENGE: Using the 'Reverse Rule of 72', if inflation averages 6% per year, how quickly does the purchasing power of ₹10 Lakh get cut in HALF?",
+            options: ["6 years", "12 years", "24 years", "36 years"],
+            answer: 1,
+            exp: "72 ÷ 6% = 12 years. In just 12 years at 6% inflation, ₹10 Lakh will only buy what ₹5 Lakh buys today."
+          },
+          {
+            tough: true,
+            q: "🔥 CHALLENGE: Why does increasing your monthly savings by just 10% every year ('Step-Up') dramatically boost a 20-year corpus compared to keeping it flat?",
+            options: ["It avoids all taxes", "Early stepped-up contributions get 10–15+ years to compound alongside salary growth", "Banks double step-up deposits", "It eliminates inflation"],
+            answer: 1,
+            exp: "Stepping up by 10% annually can nearly double your final 20-year wealth without straining your current lifestyle."
+          }
+        ]
+      },
+      {
+        pill: "Sunday #4",
+        title: "Credit, Loans & Family Protection",
+        questions: [
+          {
+            q: "If you only pay the 'Minimum Amount Due' on your credit card bill every month, what happens to the remaining balance?",
+            options: ["It becomes interest-free EMI", "You get charged ~36% to 45% annual interest on the unpaid balance", "The bank waives it after 3 months", "Your CIBIL score jumps"],
+            answer: 1,
+            exp: "Minimum due only prevents late-fee penalties—the remaining balance attracts massive 3–3.75% monthly interest!"
+          },
+          {
+            q: "Which CIBIL credit score range is generally considered 'Excellent' by Indian banks for the lowest loan rates?",
+            options: ["300 – 450", "550 – 650", "750 – 900", "950 – 1000"],
+            answer: 2,
+            exp: "CIBIL scores range from 300 to 900; a score of 750+ unlocks smoother approvals and better interest rates."
+          },
+          {
+            q: "What is the primary purpose of a Pure Term Life Insurance policy?",
+            options: ["To double your money in 5 years", "To financially protect your dependents if something happens to the earning member", "To save for a vacation", "To get annual cashback"],
+            answer: 1,
+            exp: "Pure term insurance provides high life cover at an affordable premium so your family's goals stay protected."
+          },
+          {
+            q: "Why should you buy your own family Health Insurance even if your employer already provides corporate health cover?",
+            options: ["Corporate cover disappears if you switch jobs, get laid off, or retire", "It is illegal not to", "Employer policies never cover hospitals", "You get free gym membership"],
+            answer: 0,
+            exp: "Buying personal health cover while young and healthy locks in coverage before age or medical conditions raise premiums."
+          },
+          {
+            q: "If you have both a 38% Credit Card debt and an 8.5% Home Loan, which should you pay off first?",
+            options: ["The 8.5% Home Loan", "The 38% Credit Card debt", "Pay neither and keep cash in savings", "Split equally"],
+            answer: 1,
+            exp: "Always crush high-interest debt first—clearing a 38% card debt gives an instant, guaranteed 38% return."
+          },
+          {
+            q: "What is a 'Co-pay' clause in a Health Insurance policy?",
+            options: ["The insurer pays 100% of every bill", "You agree to pay a fixed percentage (e.g., 10–20%) of every hospital claim out of pocket", "Your friend pays half your premium", "Free ambulance service"],
+            answer: 1,
+            exp: "A 20% co-pay on a ₹5 Lakh hospital bill means ₹1 Lakh comes out of your own pocket—always check for zero co-pay."
+          },
+          {
+            q: "What happens if you apply for 6 different loans or credit cards in the same week?",
+            options: ["Banks compete to give you cash", "Multiple 'Hard Inquiries' temporarily dip your credit score", "Your credit limit triples", "Nothing changes"],
+            answer: 1,
+            exp: "Multiple rapid credit inquiries signal 'credit hunger' to bureaus and can pull down your score."
+          },
+          {
+            q: "If you have a ₹5 Lakh credit card limit, keeping your monthly spending below what percentage helps maintain a healthy CIBIL score?",
+            options: ["95%", "30% (₹1.5 Lakh or less)", "80%", "100%"],
+            answer: 1,
+            exp: "Keeping Credit Utilization Ratio under 30% shows lenders you manage credit responsibly."
+          },
+          {
+            tough: true,
+            q: "🔥 CHALLENGE: On a 20-year Home Loan, when does making an extra principal prepayment save you the MOST total interest?",
+            options: ["In Years 1 to 5 (early years)", "In Years 16 to 20 (final years)", "Both save the exact same interest", "Prepayments never save interest"],
+            answer: 0,
+            exp: "In the early years of a home loan, ~75–85% of your EMI goes toward interest. Prepaying early slashes decades of interest!"
+          },
+          {
+            tough: true,
+            q: "🔥 CHALLENGE: Your health policy has a ₹5,000/day room rent cap, but you choose a ₹10,000/day hospital room. Under 'Proportionate Deduction', how much of a ₹2,00,000 surgery/doctor bill will the insurer typically pay?",
+            options: ["Full ₹2,00,000", "₹1,95,000 (deducting only ₹5k room difference)", "Only 50% (₹1,00,000) across linked medical charges!", "Zero"],
+            answer: 2,
+            exp: "With room-rent capping, insurers apply proportionate deduction—cutting doctor fees, surgery, and diagnostics in the same ratio!"
+          }
+        ]
+      }
+    ];
+
+    const SEED_LEADERBOARD = [
+      { name: "Rohan K.", score: 9, time: 68 },
+      { name: "Sneha M.", score: 8, time: 74 },
+      { name: "Amit P.", score: 8, time: 89 },
+      { name: "Priya D.", score: 7, time: 81 }
+    ];
+
+    let currentEditionIdx = 0;
+    let currentQ = 0;
+    let userAnswers = [];
+    let startTime = 0;
+    let elapsedSeconds = 0;
+    let timerInterval = null;
+    let lastResult = null;
+
+    function getSettings() {
+      return {
+        waNumber: localStorage.getItem("smc_wa_number") || "919876543210",
+        weekMode: localStorage.getItem("smc_week_mode") || "auto"
+      };
+    }
+
+    function resolveEditionIndex() {
+      const urlParams = new URLSearchParams(window.location.search);
+      const weekParam = urlParams.get("week");
+      if (weekParam && ["1", "2", "3", "4"].includes(weekParam)) {
+        return parseInt(weekParam, 10) - 1;
+      }
+      const settings = getSettings();
+      if (settings.weekMode !== "auto") {
+        return parseInt(settings.weekMode, 10) || 0;
+      }
+      const weekNumber = Math.floor(Date.now() / (7 * 24 * 60 * 60 * 1000));
+      return weekNumber % EDITIONS.length;
+    }
+
+    function initApp() {
+      currentEditionIdx = resolveEditionIndex();
+      const ed = EDITIONS[currentEditionIdx];
+      document.getElementById("editionPill").textContent = ed.pill;
+      document.getElementById("editionTitle").textContent = ed.title;
+
+      const settings = getSettings();
+      document.getElementById("adminWaInput").value = settings.waNumber;
+      document.getElementById("adminWeekSelect").value = settings.weekMode;
+
+      const urlParams = new URLSearchParams(window.location.search);
+      if (urlParams.get("admin") === "1") {
+        document.getElementById("adminPanel").classList.remove("hidden");
+      }
+    }
+
+    function formatTime(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, "0");
+      const s = String(sec % 60).padStart(2, "0");
+      return `${m}:${s}`;
+    }
+
+    function startQuiz() {
+      currentQ = 0;
+      userAnswers = new Array(10).fill(null);
+      startTime = Date.now();
+      elapsedSeconds = 0;
+
+      document.getElementById("welcomeScreen").classList.add("hidden");
+      document.getElementById("resultScreen").classList.add("hidden");
+      document.getElementById("quizScreen").classList.remove("hidden");
+
+      clearInterval(timerInterval);
+      timerInterval = setInterval(() => {
+        elapsedSeconds = Math.floor((Date.now() - startTime) / 1000);
+        document.getElementById("timerDisplay").textContent = `⏱️ ${formatTime(elapsedSeconds)}`;
+      }, 500);
+
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      const ed = EDITIONS[currentEditionIdx];
+      const item = ed.questions[currentQ];
+
+      document.getElementById("qCounter").textContent = `Question ${currentQ + 1} of ${ed.questions.length}`;
+      document.getElementById("progressFill").style.width = `${((currentQ + 1) / ed.questions.length) * 100}%`;
+
+      const badge = document.getElementById("challengeBadge");
+      if (item.tough) {
+        badge.classList.remove("hidden");
+      } else {
+        badge.classList.add("hidden");
+      }
+
+      document.getElementById("questionText").textContent = item.q;
+      const list = document.getElementById("optionsList");
+      list.innerHTML = "";
+
+      const letters = ["A", "B", "C", "D"];
+      item.options.forEach((opt, idx) => {
+        const btn = document.createElement("button");
+        btn.className = "option-btn" + (userAnswers[currentQ] === idx ? " selected" : "");
+        btn.innerHTML = `<span class="opt-letter">${letters[idx]}</span><span>${opt}</span>`;
+        btn.onclick = () => {
+          userAnswers[currentQ] = idx;
+          renderQuestion();
+        };
+        list.appendChild(btn);
+      });
+
+      document.getElementById("prevBtn").style.visibility = currentQ === 0 ? "hidden" : "visible";
+      document.getElementById("nextBtn").textContent = currentQ === ed.questions.length - 1 ? "See My Score ✓" : "Next →";
+    }
+
+    function prevQuestion() {
+      if (currentQ > 0) {
+        currentQ--;
+        renderQuestion();
+      }
+    }
+
+    function nextQuestion() {
+      if (userAnswers[currentQ] === null) {
+        alert("Please pick an answer first!");
+        return;
+      }
+      const ed = EDITIONS[currentEditionIdx];
+      if (currentQ < ed.questions.length - 1) {
+        currentQ++;
+        renderQuestion();
+      } else {
+        finishQuiz();
+      }
+    }
+
+    function finishQuiz() {
+      clearInterval(timerInterval);
+      elapsedSeconds = Math.max(1, Math.floor((Date.now() - startTime) / 1000));
+      const ed = EDITIONS[currentEditionIdx];
+
+      let score = 0;
+      const breakdown = [];
+      ed.questions.forEach((item, idx) => {
+        const ok = userAnswers[idx] === item.answer;
+        if (ok) score++;
+        breakdown.push(`Q${idx + 1}:${ok ? "✅" : "❌"}`);
+      });
+
+      lastResult = {
+        score,
+        time: elapsedSeconds,
+        breakdown: breakdown.join(" "),
+        playerName: null
+      };
+
+      document.getElementById("quizScreen").classList.add("hidden");
+      document.getElementById("resultScreen").classList.remove("hidden");
+      document.getElementById("reviewSection").classList.remove("hidden");
+      document.getElementById("nickForm").classList.remove("hidden");
+
+      document.getElementById("finalScoreText").textContent = `${score}/10`;
+      document.getElementById("finalTimeText").textContent = `⏱️ ${formatTime(elapsedSeconds)}`;
+
+      let headline = "Good Start!";
+      let sub = "Every Sunday quiz sharpens your money instincts. Check the explanations below!";
+      if (score >= 9) {
+        headline = "Money Master! 🏆";
+        sub = "Outstanding! You even cracked the tough finance challenge questions.";
+      } else if (score >= 7) {
+        headline = "Sharp Money Sense! 👏";
+        sub = "Strong score! Review the tough ones below to aim for 10/10 next Sunday.";
+      }
+      document.getElementById("resultHeadline").textContent = headline;
+      document.getElementById("resultSubtext").textContent = sub;
+
+      updateWhatsAppLink();
+      renderLeaderboard();
+      renderReview();
+    }
+
+    function getLeaderboardData() {
+      const key = `smc_lb_ed_${currentEditionIdx}`;
+      const saved = JSON.parse(localStorage.getItem(key) || "null");
+      return saved ? saved : [...SEED_LEADERBOARD];
+    }
+
+    function saveToLeaderboard() {
+      const rawName = document.getElementById("playerNameInput").value.trim();
+      if (!rawName) {
+        alert("Enter your name to post your rank!");
+        return;
+      }
+      const key = `smc_lb_ed_${currentEditionIdx}`;
+      const entries = getLeaderboardData();
+      entries.push({
+        name: rawName,
+        score: lastResult.score,
+        time: lastResult.time,
+        isMe: true
+      });
+      entries.sort((a, b) => (b.score - a.score) || (a.time - b.time));
+      localStorage.setItem(key, JSON.stringify(entries.slice(0, 15)));
+
+      lastResult.playerName = rawName;
+      document.getElementById("nickForm").classList.add("hidden");
+      updateWhatsAppLink();
+      renderLeaderboard();
+    }
+
+    function renderLeaderboard() {
+      const ed = EDITIONS[currentEditionIdx];
+      document.getElementById("lbHeading").textContent = `🏆 ${ed.pill} Leaderboard`;
+      const entries = getLeaderboardData().sort((a, b) => (b.score - a.score) || (a.time - b.time));
+      const container = document.getElementById("leaderboardList");
+      container.innerHTML = "";
+
+      const medals = ["🥇", "🥈", "🥉"];
+      entries.forEach((entry, idx) => {
+        const rankBadge = medals[idx] || `#${idx + 1}`;
+        const row = document.createElement("div");
+        row.className = "lb-row" + (entry.isMe ? " me" : "");
+        row.innerHTML = `
+          <span><strong>${rankBadge}</strong> ${entry.name}</span>
+          <span><strong>${entry.score}/10</strong> <span style="color:var(--muted);font-size:11px;">(${formatTime(entry.time)})</span></span>
+        `;
+        container.appendChild(row);
+      });
+    }
+
+    function getMyRank() {
+      if (!lastResult || !lastResult.playerName) return null;
+      const entries = getLeaderboardData().sort((a, b) => (b.score - a.score) || (a.time - b.time));
+      const idx = entries.findIndex(e => e.isMe && e.name === lastResult.playerName);
+      return idx >= 0 ? `#${idx + 1}` : null;
+    }
+
+    function updateWhatsAppLink() {
+      if (!lastResult) return;
+      const settings = getSettings();
+      const ed = EDITIONS[currentEditionIdx];
+      const rank = getMyRank();
+      const namePart = lastResult.playerName ? `Name: ${lastResult.playerName}
+` : "";
+      const rankPart = rank ? `Leaderboard Rank: ${rank}
+` : "";
+      const msg =
+        `Hi Vishwanath! I just played *Sunday Money Check (${ed.pill})* 🧠💰
+` +
+        namePart +
+        `Score: *${lastResult.score}/10* in ${formatTime(lastResult.time)}
+` +
+        rankPart +
+        `${lastResult.breakdown}`;
+
+      const cleanNum = settings.waNumber.replace(/[^0-9]/g, "");
+      document.getElementById("whatsappShareBtn").href = `https://wa.me/${cleanNum}?text=${encodeURIComponent(msg)}`;
+    }
+
+    function renderReview() {
+      const ed = EDITIONS[currentEditionIdx];
+      const list = document.getElementById("reviewList");
+      list.innerHTML = "";
+
+      ed.questions.forEach((item, idx) => {
+        const picked = userAnswers[idx];
+        const ok = picked === item.answer;
+        const div = document.createElement("div");
+        div.className = "review-item";
+        div.innerHTML = `
+          <div class="review-q">${idx + 1}. ${item.q}</div>
+          <div class="review-ans">
+            Your answer: <span class="${ok ? "tag-ok" : "tag-bad"}">${item.options[picked]} ${ok ? "✓" : "✗"}</span>
+            ${!ok ? `<br/>Correct answer: <span class="tag-ok">${item.options[item.answer]}</span>` : ""}
+          </div>
+          <div class="review-exp">${item.exp}</div>
+        `;
+        list.appendChild(div);
+      });
+    }
+
+    function openStandaloneLeaderboard() {
+      document.getElementById("welcomeScreen").classList.add("hidden");
+      document.getElementById("resultScreen").classList.remove("hidden");
+      document.getElementById("reviewSection").classList.add("hidden");
+      document.getElementById("nickForm").classList.add("hidden");
+
+      document.getElementById("finalScoreText").textContent = "🏆";
+      document.getElementById("finalTimeText").textContent = "TOP SCORES";
+      document.getElementById("resultHeadline").textContent = "Sunday Rankings";
+      document.getElementById("resultSubtext").textContent = "Play the quiz to put your name on this week's board!";
+
+      const settings = getSettings();
+      const cleanNum = settings.waNumber.replace(/[^0-9]/g, "");
+      document.getElementById("whatsappShareBtn").href = `https://wa.me/${cleanNum}?text=${encodeURIComponent("Hi Vishwanath! Checking out your Sunday Money Check quiz.")}`;
+
+      renderLeaderboard();
+    }
+
+    function restartQuiz() {
+      document.getElementById("resultScreen").classList.add("hidden");
+      document.getElementById("welcomeScreen").classList.remove("hidden");
+    }
+
+    function shareQuizInvite() {
+      const ed = EDITIONS[currentEditionIdx];
+      const url = window.location.href.split("?")[0];
+      const text = `Can you beat my score on *Sunday Money Check (${ed.pill})* by Vishwanath Shettigar? 10 quick money questions (including 2 tough ones!). Play here: ${url}`;
+      window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank");
+    }
+
+    function toggleAdmin() {
+      document.getElementById("adminPanel").classList.toggle("hidden");
+    }
+
+    function saveAdminSettings() {
+      const wa = document.getElementById("adminWaInput").value.trim().replace(/[^0-9]/g, "");
+      const week = document.getElementById("adminWeekSelect").value;
+      if (wa) localStorage.setItem("smc_wa_number", wa);
+      localStorage.setItem("smc_week_mode", week);
+      initApp();
+      alert("Settings saved!");
+    }
+
+    function resetLeaderboard() {
+      localStorage.removeItem(`smc_lb_ed_${currentEditionIdx}`);
+      alert("Local leaderboard reset to defaults.");
+      renderLeaderboard();
+    }
+
+    function copyStatusCaption() {
+      const ed = EDITIONS[currentEditionIdx];
+      const url = window.location.href.split("?")[0];
+      const caption =
+        `🧠 *SUNDAY MONEY CHECK (${ed.pill})* 💰
+` +
+        `Topic: ${ed.title}
+
+` +
+        `8 everyday money questions + 2 tough finance brain-teasers!
+` +
+        `Takes 90 seconds. Check your rank on the Sunday Leaderboard 👇
+` +
+        `${url}`;
+      navigator.clipboard.writeText(caption).then(() => {
+        alert("WhatsApp Status caption copied!");
+      });
+    }
+
+    function downloadStatusPoster() {
+      const ed = EDITIONS[currentEditionIdx];
+      const canvas = document.getElementById("posterCanvas");
+      const ctx = canvas.getContext("2d");
+
+      // Background gradient
+      const grad = ctx.createLinearGradient(0, 0, 1080, 1920);
+      grad.addColorStop(0, "#0f766e");
+      grad.addColorStop(1, "#042f2e");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 1080, 1920);
+
+      // Decorative circles
+      ctx.fillStyle = "rgba(255,255,255,0.05)";
+      ctx.beginPath();
+      ctx.arc(920, 220, 320, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(140, 1680, 360, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Top Brand Pill
+      ctx.fillStyle = "rgba(255,255,255,0.14)";
+      ctx.beginPath();
+      ctx.roundRect(240, 180, 600, 84, 42);
+      ctx.fill();
+
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "bold 36px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("VISHWANATH SHETTIGAR", 540, 234);
+
+      // Edition Tag
+      ctx.fillStyle = "#fbbf24";
+      ctx.font = "bold 44px sans-serif";
+      ctx.fillText(`⚡ ${ed.pill.toUpperCase()} EDITION`, 540, 410);
+
+      // Main Headline
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "900 104px sans-serif";
+      ctx.fillText("SUNDAY", 540, 560);
+      ctx.fillText("MONEY CHECK", 540, 680);
+
+      // White Card Box
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath();
+      ctx.roundRect(110, 770, 860, 650, 48);
+      ctx.fill();
+
+      ctx.fillStyle = "#0f172a";
+      ctx.font = "bold 46px sans-serif";
+      const words = ed.title.split(" ");
+      let line = "";
+      let y = 900;
+      words.forEach(w => {
+        const test = line + w + " ";
+        if (ctx.measureText(test).width > 740) {
+          ctx.fillText(line.trim(), 540, y);
+          line = w + " ";
+          y += 62;
+        } else {
+          line = test;
+        }
+      });
+      ctx.fillText(line.trim(), 540, y);
+
+      ctx.fillStyle = "#475569";
+      ctx.font = "38px sans-serif";
+      ctx.fillText("✅ 8 Everyday Money & Scam Questions", 540, 1080);
+      ctx.fillText("🔥 2 Tough Personal Finance Challenges", 540, 1155);
+      ctx.fillText("🏆 Instant Score + Live Sunday Leaderboard", 540, 1230);
+
+      // CTA Pill inside card
+      ctx.fillStyle = "#0f766e";
+      ctx.beginPath();
+      ctx.roundRect(210, 1295, 660, 86, 43);
+      ctx.fill();
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "bold 36px sans-serif";
+      ctx.fillText("TAP THE LINK BELOW TO PLAY 👇", 540, 1350);
+
+      // Footer note
+      ctx.fillStyle = "rgba(255,255,255,0.75)";
+      ctx.font = "30px sans-serif";
+      ctx.fillText("Takes 90 seconds • Share your rank on WhatsApp!", 540, 1560);
+
+      const link = document.createElement("a");
+      link.download = `Sunday-Money-Check-${ed.pill.replace(/[^a-zA-Z0-9]/g, "")}.png`;
+      link.href = canvas.toDataURL("image/png");
+      link.click();
+    }
+
+    initApp();
+  </script>
+</body>
+</html>
