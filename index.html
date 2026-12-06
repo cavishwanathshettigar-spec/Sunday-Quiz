@@ -384,6 +384,12 @@
       font-size: 14px;
     }
 
+    .lb-status {
+      font-size: 11px;
+      color: var(--primary);
+      font-weight: 700;
+    }
+
     .nick-form {
       display: flex;
       gap: 8px;
@@ -407,6 +413,11 @@
       font-weight: 700;
       font-size: 13px;
       cursor: pointer;
+    }
+
+    .nick-save:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
     }
 
     .lb-row {
@@ -560,7 +571,7 @@
       </div>
 
       <button class="btn btn-primary" onclick="startQuiz()">Start Sunday Quiz →</button>
-      <button class="btn btn-secondary" onclick="openStandaloneLeaderboard()">🏆 View Sunday Leaderboard</button>
+      <button class="btn btn-secondary" onclick="openStandaloneLeaderboard()">🏆 View Live Sunday Leaderboard</button>
     </div>
 
     <!-- Quiz Card -->
@@ -602,12 +613,12 @@
       <div class="lb-box">
         <div class="lb-header">
           <span class="lb-title" id="lbHeading">🏆 Sunday Leaderboard</span>
-          <span style="font-size:11px;color:var(--muted);">Ranked by Score & Speed</span>
+          <span class="lb-status" id="lbStatusTag">Live Rankings</span>
         </div>
 
         <div class="nick-form" id="nickForm">
-          <input type="text" id="playerNameInput" class="nick-input" placeholder="Enter your name to post rank..." maxlength="22" />
-          <button class="nick-save" onclick="saveToLeaderboard()">Post Rank</button>
+          <input type="text" id="playerNameInput" class="nick-input" placeholder="Enter your name to post live rank..." maxlength="22" />
+          <button class="nick-save" id="postRankBtn" onclick="saveToLeaderboard()">Post Rank</button>
         </div>
 
         <div id="leaderboardList"></div>
@@ -635,6 +646,10 @@
         <input type="text" id="adminWaInput" placeholder="919920851756" />
       </div>
       <div class="field-group">
+        <label>Google Sheet Web App URL (for Shared Live Leaderboard)</label>
+        <input type="url" id="adminSheetInput" placeholder="https://script.google.com/macros/s/.../exec" />
+      </div>
+      <div class="field-group">
         <label>Active Sunday Edition</label>
         <select id="adminWeekSelect">
           <option value="auto">Auto-Rotate Every Sunday</option>
@@ -647,13 +662,16 @@
       <button class="btn btn-primary" onclick="saveAdminSettings()">Save Settings</button>
       <button class="btn btn-secondary" onclick="downloadStatusPoster()">🖼️ Download WhatsApp Status Poster (PNG)</button>
       <button class="btn btn-secondary" onclick="copyStatusCaption()">📋 Copy WhatsApp Status Caption</button>
-      <button class="btn btn-secondary" style="color:#dc2626;" onclick="resetLeaderboard()">🗑️ Reset Local Leaderboard</button>
+      <button class="btn btn-secondary" style="color:#dc2626;" onclick="resetLeaderboard()">🗑️ Reset Local Fallback Cache</button>
     </div>
   </div>
 
   <canvas id="posterCanvas" width="1080" height="1920" class="hidden"></canvas>
 
   <script>
+    const DEFAULT_WA_NUMBER = "919920851756";
+    const DEFAULT_SHEET_URL = "https://script.google.com/macros/s/AKfycbwV2Wj9fQFmnO1QWLPqYn8rAZ3N7BK03_KkRxffT6uQoB-CpUFISCA_biqZP13mDxPVVA/exec";
+
     const EDITIONS = [
       {
         pill: "Sunday #1",
@@ -943,10 +961,12 @@
     let elapsedSeconds = 0;
     let timerInterval = null;
     let lastResult = null;
+    let liveBoardCache = null;
 
     function getSettings() {
       return {
-        waNumber: localStorage.getItem("smc_wa_number") || "919920851756",
+        waNumber: localStorage.getItem("smc_wa_number") || DEFAULT_WA_NUMBER,
+        sheetUrl: localStorage.getItem("smc_sheet_url") || DEFAULT_SHEET_URL,
         weekMode: localStorage.getItem("smc_week_mode") || "auto"
       };
     }
@@ -973,6 +993,7 @@
 
       const settings = getSettings();
       document.getElementById("adminWaInput").value = settings.waNumber;
+      document.getElementById("adminSheetInput").value = settings.sheetUrl;
       document.getElementById("adminWeekSelect").value = settings.weekMode;
 
       const urlParams = new URLSearchParams(window.location.search);
@@ -1102,63 +1123,133 @@
       document.getElementById("resultSubtext").textContent = sub;
 
       updateWhatsAppLink();
-      renderLeaderboard();
+      loadAndRenderLeaderboard();
       renderReview();
     }
 
-    function getLeaderboardData() {
+    function getLocalLeaderboardData() {
       const key = `smc_lb_ed_${currentEditionIdx}`;
       const saved = JSON.parse(localStorage.getItem(key) || "null");
       return saved ? saved : [...SEED_LEADERBOARD];
     }
 
-    function saveToLeaderboard() {
+    async function loadAndRenderLeaderboard() {
+      const ed = EDITIONS[currentEditionIdx];
+      document.getElementById("lbHeading").textContent = `🏆 ${ed.pill} Leaderboard`;
+      const statusTag = document.getElementById("lbStatusTag");
+      const settings = getSettings();
+
+      if (settings.sheetUrl) {
+        statusTag.textContent = "Syncing Live...";
+        try {
+          const res = await fetch(`${settings.sheetUrl}?edition=${encodeURIComponent(ed.pill)}&t=${Date.now()}`);
+          const data = await res.json();
+          if (Array.isArray(data.entries)) {
+            const entries = data.entries.length > 0 ? data.entries : [...SEED_LEADERBOARD];
+            if (lastResult && lastResult.playerName) {
+              entries.forEach(e => {
+                if (e.name === lastResult.playerName && Number(e.score) === lastResult.score && Number(e.time) === lastResult.time) {
+                  e.isMe = true;
+                }
+              });
+            }
+            liveBoardCache = entries;
+            statusTag.textContent = "🟢 Live Shared Board";
+            renderLeaderboardRows(entries);
+            updateWhatsAppLink();
+            return;
+          }
+        } catch (err) {
+          console.warn("Sheet fetch fallback to local:", err);
+        }
+      }
+
+      statusTag.textContent = "Ranked by Score & Speed";
+      const localEntries = getLocalLeaderboardData();
+      liveBoardCache = localEntries;
+      renderLeaderboardRows(localEntries);
+      updateWhatsAppLink();
+    }
+
+    async function saveToLeaderboard() {
       const rawName = document.getElementById("playerNameInput").value.trim();
       if (!rawName) {
         alert("Enter your name to post your rank!");
         return;
       }
+
+      const btn = document.getElementById("postRankBtn");
+      btn.disabled = true;
+      btn.textContent = "Posting...";
+
+      const ed = EDITIONS[currentEditionIdx];
+      const settings = getSettings();
+
       const key = `smc_lb_ed_${currentEditionIdx}`;
-      const entries = getLeaderboardData();
-      entries.push({
+      const localEntries = getLocalLeaderboardData();
+      localEntries.push({
         name: rawName,
         score: lastResult.score,
         time: lastResult.time,
         isMe: true
       });
-      entries.sort((a, b) => (b.score - a.score) || (a.time - b.time));
-      localStorage.setItem(key, JSON.stringify(entries.slice(0, 15)));
+      localEntries.sort((a, b) => (b.score - a.score) || (a.time - b.time));
+      localStorage.setItem(key, JSON.stringify(localEntries.slice(0, 20)));
 
       lastResult.playerName = rawName;
+
+      if (settings.sheetUrl) {
+        try {
+          await fetch(settings.sheetUrl, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({
+              edition: ed.pill,
+              name: rawName,
+              score: lastResult.score,
+              time: lastResult.time
+            })
+          });
+          await new Promise(r => setTimeout(r, 900));
+        } catch (err) {
+          console.warn("Sheet post error:", err);
+        }
+      }
+
       document.getElementById("nickForm").classList.add("hidden");
-      updateWhatsAppLink();
-      renderLeaderboard();
+      btn.disabled = false;
+      btn.textContent = "Post Rank";
+      await loadAndRenderLeaderboard();
     }
 
-    function renderLeaderboard() {
-      const ed = EDITIONS[currentEditionIdx];
-      document.getElementById("lbHeading").textContent = `🏆 ${ed.pill} Leaderboard`;
-      const entries = getLeaderboardData().sort((a, b) => (b.score - a.score) || (a.time - b.time));
+    function renderLeaderboardRows(rawEntries) {
+      const entries = [...rawEntries].sort((a, b) => (Number(b.score) - Number(a.score)) || (Number(a.time) - Number(b.time)));
       const container = document.getElementById("leaderboardList");
       container.innerHTML = "";
 
       const medals = ["🥇", "🥈", "🥉"];
-      entries.forEach((entry, idx) => {
+      entries.slice(0, 15).forEach((entry, idx) => {
         const rankBadge = medals[idx] || `#${idx + 1}`;
         const row = document.createElement("div");
         row.className = "lb-row" + (entry.isMe ? " me" : "");
         row.innerHTML = `
-          <span><strong>${rankBadge}</strong> ${entry.name}</span>
-          <span><strong>${entry.score}/10</strong> <span style="color:var(--muted);font-size:11px;">(${formatTime(entry.time)})</span></span>
+          <span><strong>${rankBadge}</strong> ${escapeHtml(entry.name)}</span>
+          <span><strong>${entry.score}/10</strong> <span style="color:var(--muted);font-size:11px;">(${formatTime(Number(entry.time))})</span></span>
         `;
         container.appendChild(row);
       });
     }
 
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+    }
+
     function getMyRank() {
       if (!lastResult || !lastResult.playerName) return null;
-      const entries = getLeaderboardData().sort((a, b) => (b.score - a.score) || (a.time - b.time));
-      const idx = entries.findIndex(e => e.isMe && e.name === lastResult.playerName);
+      const source = liveBoardCache || getLocalLeaderboardData();
+      const entries = [...source].sort((a, b) => (Number(b.score) - Number(a.score)) || (Number(a.time) - Number(b.time)));
+      const idx = entries.findIndex(e => e.name === lastResult.playerName && Number(e.score) === lastResult.score);
       return idx >= 0 ? `#${idx + 1}` : null;
     }
 
@@ -1169,7 +1260,7 @@
       const rank = getMyRank();
       const namePart = lastResult.playerName ? `Name: ${lastResult.playerName}
 ` : "";
-      const rankPart = rank ? `Leaderboard Rank: ${rank}
+      const rankPart = rank ? `Live Leaderboard Rank: ${rank}
 ` : "";
       const msg =
         `Hi Vishwanath! I just played *Sunday Money Check (${ed.pill})* 🧠💰
@@ -1215,13 +1306,13 @@
       document.getElementById("finalScoreText").textContent = "🏆";
       document.getElementById("finalTimeText").textContent = "TOP SCORES";
       document.getElementById("resultHeadline").textContent = "Sunday Rankings";
-      document.getElementById("resultSubtext").textContent = "Play the quiz to put your name on this week's board!";
+      document.getElementById("resultSubtext").textContent = "Play the quiz to put your name on this week's live board!";
 
       const settings = getSettings();
       const cleanNum = settings.waNumber.replace(/[^0-9]/g, "");
       document.getElementById("whatsappShareBtn").href = `https://wa.me/${cleanNum}?text=${encodeURIComponent("Hi Vishwanath! Checking out your Sunday Money Check quiz.")}`;
 
-      renderLeaderboard();
+      loadAndRenderLeaderboard();
     }
 
     function restartQuiz() {
@@ -1242,8 +1333,10 @@
 
     function saveAdminSettings() {
       const wa = document.getElementById("adminWaInput").value.trim().replace(/[^0-9]/g, "");
+      const sheet = document.getElementById("adminSheetInput").value.trim();
       const week = document.getElementById("adminWeekSelect").value;
       if (wa) localStorage.setItem("smc_wa_number", wa);
+      localStorage.setItem("smc_sheet_url", sheet);
       localStorage.setItem("smc_week_mode", week);
       initApp();
       alert("Settings saved!");
@@ -1251,8 +1344,8 @@
 
     function resetLeaderboard() {
       localStorage.removeItem(`smc_lb_ed_${currentEditionIdx}`);
-      alert("Local leaderboard reset to defaults.");
-      renderLeaderboard();
+      alert("Local fallback cache cleared.");
+      loadAndRenderLeaderboard();
     }
 
     function copyStatusCaption() {
@@ -1266,7 +1359,7 @@
 ` +
         `8 everyday money questions + 2 tough finance brain-teasers!
 ` +
-        `Takes 90 seconds. Check your rank on the Sunday Leaderboard 👇
+        `Takes 90 seconds. Check your rank on the Live Sunday Leaderboard 👇
 ` +
         `${url}`;
       navigator.clipboard.writeText(caption).then(() => {
@@ -1279,14 +1372,12 @@
       const canvas = document.getElementById("posterCanvas");
       const ctx = canvas.getContext("2d");
 
-      // Background gradient
       const grad = ctx.createLinearGradient(0, 0, 1080, 1920);
       grad.addColorStop(0, "#0f766e");
       grad.addColorStop(1, "#042f2e");
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, 1080, 1920);
 
-      // Decorative circles
       ctx.fillStyle = "rgba(255,255,255,0.05)";
       ctx.beginPath();
       ctx.arc(920, 220, 320, 0, Math.PI * 2);
@@ -1295,7 +1386,6 @@
       ctx.arc(140, 1680, 360, 0, Math.PI * 2);
       ctx.fill();
 
-      // Top Brand Pill
       ctx.fillStyle = "rgba(255,255,255,0.14)";
       ctx.beginPath();
       ctx.roundRect(240, 180, 600, 84, 42);
@@ -1306,18 +1396,15 @@
       ctx.textAlign = "center";
       ctx.fillText("VISHWANATH SHETTIGAR", 540, 234);
 
-      // Edition Tag
       ctx.fillStyle = "#fbbf24";
       ctx.font = "bold 44px sans-serif";
       ctx.fillText(`⚡ ${ed.pill.toUpperCase()} EDITION`, 540, 410);
 
-      // Main Headline
       ctx.fillStyle = "#ffffff";
       ctx.font = "900 104px sans-serif";
       ctx.fillText("SUNDAY", 540, 560);
       ctx.fillText("MONEY CHECK", 540, 680);
 
-      // White Card Box
       ctx.fillStyle = "#ffffff";
       ctx.beginPath();
       ctx.roundRect(110, 770, 860, 650, 48);
@@ -1346,7 +1433,6 @@
       ctx.fillText("🔥 2 Tough Personal Finance Challenges", 540, 1155);
       ctx.fillText("🏆 Instant Score + Live Sunday Leaderboard", 540, 1230);
 
-      // CTA Pill inside card
       ctx.fillStyle = "#0f766e";
       ctx.beginPath();
       ctx.roundRect(210, 1295, 660, 86, 43);
@@ -1355,7 +1441,6 @@
       ctx.font = "bold 36px sans-serif";
       ctx.fillText("TAP THE LINK BELOW TO PLAY 👇", 540, 1350);
 
-      // Footer note
       ctx.fillStyle = "rgba(255,255,255,0.75)";
       ctx.font = "30px sans-serif";
       ctx.fillText("Takes 90 seconds • Share your rank on WhatsApp!", 540, 1560);
